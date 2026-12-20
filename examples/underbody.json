@@ -1,0 +1,17 @@
+{
+  "name": "underbody",
+  "description": "Trunk along a rail with two clips and a breakout, settled under gravity",
+  "units": "mm",
+  "centerlines_csv": "underbody.csv",
+  "sections": {
+    "trunk": {"type": "bundle", "diameter": 12, "modulus": 2.0e6},
+    "branch": {"type": "bundle", "diameter": 7, "modulus": 2.0e6}
+  },
+  "obstacles": [
+    {"name": "floor_pan", "kind": "plane", "point": [0, 0, 0], "normal": [0, 0, 1]},
+    {"name": "cross_member", "kind": "capsule", "a": [475, -30, 240], "b": [475, 300, 240],
+     "radius": 20}
+  ],
+  "contact": {"stiffness": 1.0e7, "friction": 0.4},
+  "simulation": {"dt": 0.05, "steps": 40, "quasi_static": true, "spacing": 15}
+}

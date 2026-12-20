@@ -1,0 +1,57 @@
+{
+  "format": 1,
+  "model_params": {
+    "width": 96,
+    "depth": 1,
+    "history": 1,
+    "initial_scale": 0.0001
+  },
+  "architecture": "NeDO (frontier-nedo), 113380 parameters",
+  "scenarios": [
+    "harness_route",
+    "harness_route",
+    "harness_door",
+    "harness_seat",
+    "hose_engine",
+    "harness_insertion",
+    "cable_hang"
+  ],
+  "run": "harness-gpu",
+  "description": "Wire bundles, branched harnesses and coolant hoses with clips, ties and connectors, against fixed walls and moving parts (door hinge, seat track, engine roll, connector insertion).",
+  "training": "energy only (no data); muon optimiser, iteration budgets [10, 20, 30], checkpoint at step 35000 of 40000",
+  "example": "harness/route (examples/door_harness.json, contact cubic, gap_ratio 1)",
+  "source": {
+    "checkpoint": "best.pt",
+    "sha256": "72a42a1ab332f2b01eda20de2617f962b9a5b50716d31cd47d79d757961c38d1",
+    "git_sha": null,
+    "frontier_train_version": "0.9.6"
+  },
+  "eval": {
+    "eval/route-dynamic/residual_ratio": 0.1349830160695454,
+    "eval/route-dynamic/residual_ratio_p90": 0.2497336759214927,
+    "eval/route-dynamic/steps_completed": 120.0,
+    "eval/route-dynamic/obstacle_penetrations": 0.0,
+    "eval/route-quasi-static/residual_ratio": 0.0031386259008150436,
+    "eval/route-quasi-static/residual_ratio_p90": 0.006855082977162878,
+    "eval/route-quasi-static/steps_completed": 60.0,
+    "eval/route-quasi-static/obstacle_penetrations": 0.0,
+    "eval/door-hinge-sweep/residual_ratio": 0.03913872510495853,
+    "eval/door-hinge-sweep/residual_ratio_p90": 0.0807685627058756,
+    "eval/door-hinge-sweep/steps_completed": 240.0,
+    "eval/door-hinge-sweep/obstacle_penetrations": 0.0,
+    "eval/seat-track-slide/residual_ratio": 0.11259614144942064,
+    "eval/seat-track-slide/residual_ratio_p90": 0.3019993044197686,
+    "eval/seat-track-slide/steps_completed": 240.0,
+    "eval/seat-track-slide/obstacle_penetrations": 0.0,
+    "eval/hose-engine-roll/residual_ratio": 0.043608967774063034,
+    "eval/hose-engine-roll/residual_ratio_p90": 0.18708417791025947,
+    "eval/hose-engine-roll/steps_completed": 180.0,
+    "eval/hose-engine-roll/obstacle_penetrations": 0.0,
+    "eval/connector-insertion/residual_ratio": 0.04114487077030433,
+    "eval/connector-insertion/residual_ratio_p90": 0.7666670137694589,
+    "eval/connector-insertion/steps_completed": 240.0,
+    "eval/connector-insertion/obstacle_penetrations": 0.0,
+    "eval/residual_ratio": 0.062435057844851156
+  },
+  "notes": "Trained on routings with penalty contact. The door-harness example runs it with Ando's cubic barrier at one cable radius (contact: cubic, gap_ratio 1), the setting where its steps meet the residual bar; steps that miss it fall back to the reference solver."
+}

@@ -1,0 +1,16 @@
+kind,name,x,y,z,ax,ay,az,section
+point,trunk,0,0,300,,,,trunk
+point,trunk,165,0,272,,,,trunk
+point,trunk,330,0,292,,,,trunk
+point,trunk,475,0,266,,,,trunk
+point,trunk,620,0,290,,,,trunk
+point,trunk,810,0,272,,,,trunk
+point,trunk,1000,0,300,,,,trunk
+breakout,branch,810,0,272,,,,branch
+point,branch,850,140,200,,,,branch
+point,branch,870,220,120,,,,branch
+connector,trunk,0,0,300,,,,
+connector,trunk,1000,0,300,,,,
+connector,branch,870,220,120,,,,
+clip,trunk,330,0,292,1,0,0,
+clip,trunk,620,0,290,1,0,0,

@@ -1,0 +1,86 @@
+# Learned iterative solver for cable, hose and wiring-harness routing, trained on the energy alone
+# (no dataset). Needs the extensions frontier-nedo (solver, cable_hang) and frontier-nedo-harness
+# (collection harness/*) in the Frontier runtime. GPU runs go through the managed cloud.
+task: learned_solver
+name: harness
+description: >-
+  Wire bundles, branched harnesses and coolant hoses with clips, ties and connectors, against
+  fixed walls and moving parts (door hinge, seat track, engine roll, connector insertion).
+solver: {name: nedo, params: {width: 96, depth: 1, history: 1}}
+scenarios:
+  - {name: harness/harness_route, weight: 2.0}
+  - {name: harness/harness_route, weight: 1.0, params: {quasi_static: true, dt: 0.05}}
+  - {name: harness/harness_door, weight: 1.5}
+  - {name: harness/harness_seat, weight: 1.5}
+  - {name: harness/hose_engine, weight: 1.0}
+  - {name: harness/harness_insertion, weight: 1.0}
+  - {name: nedo/cable_hang, weight: 0.5}
+train:
+  steps: 40000
+  batch_size: 8
+  pool_size: 16
+  lr: 3.0e-4
+  warmup_steps: 500
+  iteration_budgets: [10, 20, 30]
+  horizons: [1, 2, 4, 8, 16, 32, 64, 128]
+  horizon_unlock_steps: 2000
+  curriculum_steps: 4000
+  eval_every: 5000
+  save_every: 2500
+  max_minutes: 170
+  out_dir: runs/learned-solver/harness
+# fallback: hand a step to L-BFGS when the learned updates leave more than this share of the
+# start residual; tolerance: a step holds within this distance (m) of the converged step
+eval:
+  cases:
+    - name: route-dynamic
+      scenario: harness/harness_route
+      params: {diameter: 0.012, modulus: 2.0e6, spacing: 0.015, slack: 1.04, clip1: 0.33, clip2: 0.62, droop: 0.4, breakout: 0.82, contact_stiffness: 1.0e7, friction: 0.4, clip_stiffness: 2.0e4}
+      steps: 120
+      iterations: 10
+      fallback: 0.25
+      tolerance: 1.0e-3
+    # the same route with Ando's cubic barrier on the obstacles instead of the 1e7 penalty
+    - name: route-dynamic-cubic
+      scenario: harness/harness_route
+      params: {diameter: 0.012, modulus: 2.0e6, spacing: 0.015, slack: 1.04, clip1: 0.33, clip2: 0.62, droop: 0.4, breakout: 0.82, contact_stiffness: 1.0e7, friction: 0.4, clip_stiffness: 2.0e4, contact: cubic}
+      steps: 120
+      iterations: 10
+      fallback: 0.25
+      tolerance: 1.0e-3
+    - name: route-quasi-static
+      scenario: harness/harness_route
+      params: {diameter: 0.012, modulus: 2.0e6, spacing: 0.015, slack: 1.04, clip1: 0.33, clip2: 0.62, droop: 0.4, breakout: 0.82, contact_stiffness: 1.0e7, friction: 0.4, clip_stiffness: 2.0e4, quasi_static: true, dt: 0.05}
+      steps: 60
+      iterations: 20
+      fallback: 0.25
+      tolerance: 1.0e-3
+    - name: door-hinge-sweep
+      scenario: harness/harness_door
+      params: {diameter: 0.012, modulus: 2.0e6, spacing: 0.012, slack: 1.25, open_angle: 1.2, period: 2.0, door_clip: 0.13, contact_stiffness: 1.0e7, friction: 0.4, clip_stiffness: 2.0e4}
+      steps: 240
+      iterations: 10
+      fallback: 0.25
+      tolerance: 1.0e-3
+    - name: seat-track-slide
+      scenario: harness/harness_seat
+      params: {diameter: 0.009, modulus: 2.0e6, spacing: 0.015, length: 0.58, travel: 0.12, period: 2.0, contact_stiffness: 1.0e7, friction: 0.4}
+      steps: 240
+      iterations: 10
+      fallback: 0.25
+      tolerance: 1.0e-3
+    - name: hose-engine-roll
+      scenario: harness/hose_engine
+      params: {outer_diameter: 0.032, wall: 0.004, modulus: 8.0e6, spacing: 0.02, slack: 1.2, roll: 0.1, period: 1.5, contact_stiffness: 1.0e7, friction: 0.4}
+      steps: 180
+      iterations: 10
+      fallback: 0.25
+      tolerance: 1.0e-3
+    - name: connector-insertion
+      scenario: harness/harness_insertion
+      params: {diameter: 0.01, modulus: 2.0e6, spacing: 0.015, slot: 0.03, offset: 0.18, period: 2.0, contact_stiffness: 1.0e7, friction: 0.4, clip_stiffness: 2.0e4}
+      steps: 240
+      iterations: 10
+      fallback: 0.25
+      tolerance: 1.0e-3
+logging: {project: learned-solvers}

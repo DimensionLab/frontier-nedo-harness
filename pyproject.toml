@@ -1,0 +1,39 @@
+[project]
+name = "frontier-nedo-harness"
+version = "0.1.0"
+license = "Apache-2.0"
+description = "Cable, hose and wiring-harness routing for Frontier learned solvers: clips, ties, contact, moving parts, packaging outputs, ParaView files"
+readme = "README.md"
+requires-python = ">=3.11,<3.14"
+# The Frontier SDK (`frontier.solvers`) comes with the Frontier runtime this extension is
+# installed into; see frontier-nedo for why it is not declared here.
+dependencies = [
+  "frontier-nedo>=0.1,<0.2",
+  "frontier-plugins>=1,<2",
+  "torch>=2.4",
+]
+
+[project.urls]
+Source = "https://github.com/DimensionLab/frontier-nedo-harness"
+
+[project.entry-points."frontier.plugins"]
+frontier-nedo-harness = "frontier_nedo_harness"
+
+[project.entry-points."frontier.problems"]
+harness = "frontier_nedo_harness.scenarios:PROBLEMS"
+
+[project.entry-points."frontier.examples"]
+harness = "frontier_nedo_harness.examples:examples"
+
+[project.scripts]
+frontier-harness = "frontier_nedo_harness.__main__:main"
+
+[build-system]
+requires = ["uv_build>=0.8.9,<0.9.0"]
+build-backend = "uv_build"
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "UP", "B", "SIM", "I"]

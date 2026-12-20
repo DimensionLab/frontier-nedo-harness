@@ -1,0 +1,77 @@
+{
+  "name": "door_harness",
+  "description": "Body-to-door bundle through the hinge gap, door opens 65 degrees and closes",
+  "units": "mm",
+  "sections": {
+    "door_bundle": {
+      "type": "bundle",
+      "diameter": 12,
+      "modulus": 2.0e6,
+      "min_bend_ratio": 6
+    }
+  },
+  "cables": [
+    {
+      "name": "door_bundle",
+      "section": "door_bundle",
+      "points": [
+        [-160, 20, 600],
+        [210, 20, 600]
+      ],
+      "slack": 1.25,
+      "sag": [0, 0, -1],
+      "start": { "connector": true },
+      "end": { "connector": true, "motion": "door" }
+    }
+  ],
+  "clips": [
+    {
+      "name": "pillar_clip",
+      "cable": "door_bundle",
+      "at": [-100, 20, 600],
+      "axis": [1, 0, 0]
+    },
+    {
+      "name": "door_clip",
+      "cable": "door_bundle",
+      "at": [130, 20, 600],
+      "axis": [1, 0, 0],
+      "motion": "door"
+    }
+  ],
+  "obstacles": [
+    {
+      "name": "a_pillar",
+      "kind": "box",
+      "center": [-120, 60, 600],
+      "half": [110, 20, 300]
+    },
+    {
+      "name": "hinge_pin",
+      "kind": "capsule",
+      "a": [0, -30, 400],
+      "b": [0, -30, 800],
+      "radius": 15
+    },
+    {
+      "name": "door_panel",
+      "kind": "box",
+      "center": [320, 55, 600],
+      "half": [300, 12, 300],
+      "motion": "door"
+    }
+  ],
+  "motions": {
+    "door": {
+      "type": "hinge",
+      "pivot": [0, 0, 0],
+      "axis": [0, 0, 1],
+      "angle_deg": 65,
+      "period": 2.0,
+      "profile": "cycle"
+    }
+  },
+  "contact": { "stiffness": 1.0e7, "friction": 0.4 },
+  "clip_stiffness": 2.0e4,
+  "simulation": { "dt": 0.008333333, "steps": 240, "spacing": 12 }
+}
